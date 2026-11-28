@@ -28,7 +28,7 @@ tasksRouter.post("/events/:id/tasks", async (req, res, next) => {
 });
 
 // list all event tasks
-// e.g. http://localhost:4000/api/1/tasks
+// e.g. http://localhost:4000/api/events/1/tasks
 tasksRouter.get("/events/:id/tasks", async (req, res, next) => {
     try {
         res.json(await service.listEventTasks(toId(req.params.id)));
