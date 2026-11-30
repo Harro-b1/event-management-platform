@@ -2,21 +2,20 @@ import { TaskStatus } from "@prisma/client"; // enum
 import { prisma } from "../../db/client.js";
 import { HttpError } from "../../middleware/error.js";
 
-export async function createTask(eventId: number, data: { title: string; dueDate: string; ownerId: number }
-) {
+export async function createTask(eventId: number, title: string, dueDate: string, ownerId: number) {
   const [event, owner] = await Promise.all([
     prisma.event.findUnique({ where: { id: eventId } }),
-    prisma.user.findUnique({ where: { id: data.ownerId } }),
+    prisma.user.findUnique({ where: { id: ownerId } }),
   ]);
   if (!event) throw new HttpError(404, "Event not found");
   if (!owner) throw new HttpError(400, "Owner not found");
 
   return prisma.task.create({
     data: {
-      title: data.title,
-      dueDate: new Date(data.dueDate),
+      title: title,
+      dueDate: new Date(dueDate),
       eventId,
-      ownerId: data.ownerId,
+      ownerId: ownerId,
     },
   });
 }

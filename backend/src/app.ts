@@ -10,7 +10,7 @@ export const app = express();
 app.use(express.json());
 
 app.use("/api/health", healthRouter); // singular method atm 
-app.use("/api/events", eventsRouter); 
+app.use("/api/events", eventsRouter);   
 app.use("/api", tasksRouter);
 app.use("/api", equipmentRouter);
 
