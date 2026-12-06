@@ -30,7 +30,7 @@ export async function allocateEquipment(eventId: number, equipmentId: number, qu
     ]);
 
     if (!event) throw new HttpError(404, "Event not found");
-    if (!item) throw new HttpError(404, "Item not found");
+    if (!item) throw new HttpError(404, "Item not found"); 
 
     if (quantity == 0) {
         await prisma.eventEquipment.deleteMany({ where: { eventId, equipmentId } });
