@@ -5,7 +5,7 @@ export function validateCreateTask(params: {id: unknown}, body: unknown) {
     const b = (body ?? {}) as Record<string, unknown>;
     return {
         eventId: v.validateIdParam(params),
-        title: v.validateString(b.title, "title",),
+        title: v.validateString(b.title, "title"),
         dueDate: v.validateDate(b.dueDate, "dueDate"),
         ownerId: v.validateInt(b.ownerId, "ownerId", 1)
     };

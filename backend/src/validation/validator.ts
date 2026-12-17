@@ -2,20 +2,25 @@ import { HttpError } from "../middleware/error.js";
 
 const INT_MAX = Number.MAX_SAFE_INTEGER;
 const PG_INT_MAX = 2 ** 31 - 1;
+const STRING_MAX = 200;
 const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF]/g; // regex: match invisible, zero-width, Unicode characters in a string
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2}))?$/;
 
 
-export function validateString(value: unknown, field: string, max = INT_MAX): string {
-    const bad = () => new HttpError(400, `${field} must be a non empty string`)
+export function validateString(value: unknown, field: string, max = STRING_MAX): string {
+    const empty = () => new HttpError(400, `${field} must be a non empty string`)
 
-    if (typeof value !== "string") throw bad();
+    if (typeof value !== "string") throw empty();
 
     const v = value.trim();
-    if (!v || v.replace(INVISIBLE, "") === "" || v.length > max || v.includes("\u0000")) {
-        throw new HttpError(400, `${field} must be a non empty string`);
-    }
+    if (!v || v.replace(INVISIBLE, "") === "" || v.includes("\u0000")) throw empty();
+    if (v.length > max) throw new HttpError(400, `${field} must be at most ${max} characters`);
+
     return v;
+}
+
+export function validateQuantity(value: unknown, field: string) : number {
+    return Math.max(1, validateInt(value, field, Number.MIN_SAFE_INTEGER));
 }
 
 export function validateInt(value: unknown, field: string, min = 0, max = PG_INT_MAX): number {
@@ -27,10 +32,10 @@ export function validateInt(value: unknown, field: string, min = 0, max = PG_INT
     if (!Number.isSafeInteger(n) || n < min || n > max) {
         throw new HttpError(400, `${field} must be a valid integer`);
     }
-    return n;
+    return n === 0 ? 0 : n;
 }
 
-export function validateIdParam(params: { id: unknown }, min = 0): number {
+export function validateIdParam(params: { id: unknown }): number {
     const id = params?.id;
     if (typeof id !== "string" || !/^[1-9]\d*$/.test(id)) {
         throw new HttpError(400, "id must be a valid integer");

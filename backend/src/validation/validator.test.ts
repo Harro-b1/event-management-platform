@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { HttpError } from "../middleware/error.js";
-import { validateString, validateInt, validateDate, validateIdParam, validateEnum, } from "./validator.js";
+import { validateString, validateQuantity, validateInt, validateDate, validateIdParam, validateEnum, } from "./validator.js";
 
 function expect400(fn: () => unknown) {
     try {
@@ -46,6 +46,21 @@ describe("validateString", () => {
 
 // -----------------------------------------------------------------------------------
 
+describe("validateQuantity", () => {
+    it.each([0, -1, -5, "0", "-3", -0, Number.MIN_SAFE_INTEGER])("%p defaults to 1", (v) => {
+        expect(validateQuantity(v, "qty")).toBe(1);
+    });
+    it.each([[1, 1], ["1", 1], [5, 5], [2147483647, 2147483647]])("accepts %p", (input, out) => {
+        expect(validateQuantity(input, "qty")).toBe(out);
+    });
+    it.each([1.5, "abc", null, undefined, "", NaN, Infinity, 2147483648, Number.MIN_SAFE_INTEGER - 1])("rejects %p", (v) => {
+        expect400(() => validateQuantity(v, "qty"));
+    });
+});
+
+
+// -----------------------------------------------------------------------------------
+
 describe("validateInt", () => {
     it.each([[0, 0], [5, 5], ["5", 5]])("accepts %p", (input, out) => {
         expect(validateInt(input, "qty")).toBe(out);
@@ -73,6 +88,9 @@ describe("validateInt", () => {
     it("negative min works", () => {
         expect(validateInt(-1, "n", -5)).toBe(-1);
     });
+    it("returns +0 for -0 input", () => {
+        expect(validateInt(-0, "qty")).toBe(0);
+    });
 });
 
 // -----------------------------------------------------------------------------------
@@ -88,10 +106,10 @@ describe("validateDate", () => {
     it.each(["2026-02-31", "2026-13-01", "12/20/2026", "1", "2026", "2026-12-20T10:00"])(
         "rejects %p", (v) => { expect400(() => validateDate(v, "date")); });
 
-    it("intended: rejects non-ISO input", () => {
+    it("rejects non-ISO input", () => {
         expect400(() => validateDate("12/20/2026", "date")); // needs an ISO regex
     });
-    it("intended: returns the trimmed value", () => {
+    it("returns the trimmed value", () => {
         expect(validateDate(" 2026-12-20 ", "date")).toBe("2026-12-20");
     });
 });
@@ -109,8 +127,7 @@ describe("validateIdParam", () => {
     it("rejects undefined params instead of throwing TypeError", () => {
         expect400(() => validateIdParam(undefined as any));
     });
-    it.each(["01", "1e2", " 1 ", "Infinity", String(Number.MAX_SAFE_INTEGER)])(
-        "intended: rejects %p", (v) => {
+    it.each(["01", "1e2", " 1 ", "Infinity", String(Number.MAX_SAFE_INTEGER)])("rejects %p", (v) => {
             expect400(() => validateIdParam({ id: v }));
         });
 });
