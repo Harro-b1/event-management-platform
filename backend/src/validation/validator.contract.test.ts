@@ -188,4 +188,6 @@ describe("security properties", () => {
         expect(is400(run(() => validateDate('2026-' + '1'.repeat(big), 'f')))).toBe(true);
         expect(performance.now() - t0).toBeLessThan(500);   // generous; timing tests can be flaky on slow machines
     });
+
 });
+
