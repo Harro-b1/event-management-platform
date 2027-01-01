@@ -74,3 +74,12 @@ model EventEquipment {
 
   @@unique([eventId, equipmentId])
 }
+
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
+}
