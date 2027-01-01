@@ -9,7 +9,7 @@ import { validateIdParam } from "../../validation/validator.js"
 export const eventsRouter = Router();
 
 // create an event
-// POST /api/events
+// e.g. POST /api/events
 eventsRouter.post("/", async (req, res, next) => {
     try {
         res.status(201).json(await service.createEvent(v.validateCreateEvent(req.body)));
@@ -17,7 +17,8 @@ eventsRouter.post("/", async (req, res, next) => {
 });
 
 // retrieve all events or past events
-// e.g. GET /api/events or GET /api/event?past=true
+// e.g. GET /api/events 
+//      GET /api/event?past=true
 eventsRouter.get("/", async (req, res, next) => {
     try {
         res.json(await service.listEvents(v.validateListEvents(req.query)));
@@ -25,7 +26,7 @@ eventsRouter.get("/", async (req, res, next) => {
 });
 
 // retrieve an event
-// GET /api/events/1
+// e.g. GET /api/events/1
 eventsRouter.get("/:id", async (req, res, next) => {
     try {
         const id = validateIdParam(req.params);
